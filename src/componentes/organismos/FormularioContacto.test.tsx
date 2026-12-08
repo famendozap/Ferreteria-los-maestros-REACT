@@ -1,7 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import FormularioContacto from './FormularioContacto';
+
+vi.mock('../../hooks/SesionContexto', () => ({
+  useSesion: () => ({ usuario: null, token: null, iniciarSesion: vi.fn(), cerrarSesion: vi.fn() }),
+}));
 
 describe('<FormularioContacto />', () => {
   it('muestra errores de validación si se envía vacío', async () => {
