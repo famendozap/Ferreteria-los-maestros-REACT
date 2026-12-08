@@ -3,11 +3,17 @@ import CampoFormulario from '../moleculas/CampoFormulario';
 import Boton from '../atomos/Boton';
 import { validarContacto } from '../../utils/validaciones';
 import { crearContactoApi } from '../../servicios/ferreteriaApi';
+import { useSesion } from '../../hooks/SesionContexto';
 
 const MAX_CARACTERES = 500;
 
 export default function FormularioContacto() {
-  const [datos, setDatos] = useState({ nombre: '', mail: '', mensaje: '' });
+  const { usuario } = useSesion();
+  const [datos, setDatos] = useState(() => ({
+    nombre: usuario ? `${usuario.nombre} ${usuario.apellidos}`.trim() : '',
+    mail: usuario?.mail ?? '',
+    mensaje: '',
+  }));
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviado, setEnviado] = useState(false);
   const [enviando, setEnviando] = useState(false);
@@ -24,7 +30,7 @@ export default function FormularioContacto() {
     try {
       await crearContactoApi(datos.nombre, datos.mail, datos.mensaje);
       setEnviado(true);
-      setDatos({ nombre: '', mail: '', mensaje: '' });
+      setDatos((p) => ({ ...p, mensaje: '' }));
     } catch (error) {
       setErrorGeneral(error instanceof Error ? error.message : 'No fue posible enviar el mensaje.');
     } finally {
