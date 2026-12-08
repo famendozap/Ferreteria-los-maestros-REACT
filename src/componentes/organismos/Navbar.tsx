@@ -6,8 +6,13 @@ import { useSesion } from '../../hooks/SesionContexto';
 const enlace = ({ isActive }: { isActive: boolean }) => `nav-link ${isActive ? 'active fw-semibold' : ''}`;
 
 export default function Navbar() {
-  const { cantidadTotal } = useCarritoContexto();
+  const { cantidadTotal, vaciar } = useCarritoContexto();
   const { usuario, cerrarSesion } = useSesion();
+
+  function salir() {
+    vaciar();
+    cerrarSesion();
+  }
 
   return (
     <nav className="navbar navbar-expand-lg navbar-dark bg-graphite sticky-top">
@@ -75,7 +80,7 @@ export default function Navbar() {
               {usuario ? (
                 <div className="d-flex align-items-center gap-2">
                   <span className="text-white-50 small">Hola, {usuario.nombre}</span>
-                  <button className="btn btn-sm btn-outline-light" onClick={cerrarSesion}>
+                  <button className="btn btn-sm btn-outline-light" onClick={salir}>
                     Salir
                   </button>
                 </div>
