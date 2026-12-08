@@ -19,7 +19,7 @@ const DATOS_TARJETA_PRUEBA = {
 };
 
 export default function Checkout() {
-  const { detalles, totalCLP } = useCarritoContexto();
+  const { detalles, totalCLP, vaciar } = useCarritoContexto();
   const { usuario } = useSesion();
   const [datos, setDatos] = useState(() => ({
     nombre: usuario ? `${usuario.nombre} ${usuario.apellidos}`.trim() : '',
@@ -41,6 +41,7 @@ export default function Checkout() {
   const [enviando, setEnviando] = useState(false);
   const [pedido, setPedido] = useState<PedidoCreado | null>(null);
   const [notificacion, setNotificacion] = useState<NotificacionVenta | null>(null);
+  const [resumen, setResumen] = useState<{ detalles: typeof detalles; total: number } | null>(null);
 
   function actualizar<K extends keyof typeof datos>(campo: K, valor: (typeof datos)[K]) {
     setDatos((actuales) => ({ ...actuales, [campo]: valor }));
@@ -131,7 +132,9 @@ export default function Checkout() {
         setNotificacion(null);
       }
       setTarjeta({ titular: '', numero: '', vencimiento: '', cvv: '' });
+      setResumen({ detalles, total: totalCLP });
       setConfirmada(true);
+      vaciar();
     } catch (e) {
       setErrores({ general: e instanceof Error ? e.message : 'No fue posible registrar el pedido.' });
     } finally {
@@ -139,7 +142,7 @@ export default function Checkout() {
     }
   }
 
-  if (detalles.length === 0) {
+  if (detalles.length === 0 && !confirmada) {
     return (
       <div className="container py-5 text-center">
         <h1 className="h2">Solicitar pedido</h1>
@@ -152,31 +155,8 @@ export default function Checkout() {
   }
 
   if (confirmada) {
-    const entrega =
-      datos.tipoEntrega === 'despacho'
-        ? `${datos.direccion}, ${datos.comuna}, ${datos.region}`
-        : 'Retiro en tienda, Av. Francisco de Aguirre 123, La Serena';
-    const cuerpoCorreo = [
-      'Hola, quisiera solicitar este pedido:',
-      '',
-      ...detalles.map(
-        ({ producto, cantidad }) =>
-          `${producto.nombre} x ${cantidad}: ${formatearCLP(producto.pVenta * cantidad)}`,
-      ),
-      `Total estimado: ${formatearCLP(totalCLP)}`,
-      '',
-      `Nombre: ${datos.nombre}`,
-      `Correo: ${datos.correo}`,
-      `Entrega: ${entrega}`,
-      `Medio de pago: ${etiquetasMetodoPago[datos.metodoPago]}`,
-    ].join('\n');
-    const enlaceCorreo = `mailto:contacto@ferreterialosmaestros.cl?subject=${encodeURIComponent(
-      'Solicitud de pedido - Ferretería Los Maestros',
-    )}&body=${encodeURIComponent(cuerpoCorreo)}`;
-
-    void entrega;
-    void cuerpoCorreo;
-    void enlaceCorreo;
+    const lista = resumen?.detalles ?? [];
+    const total = resumen?.total ?? 0;
 
     return (
       <div className="container py-5">
@@ -212,7 +192,7 @@ export default function Checkout() {
             <strong>Medio de pago:</strong> {etiquetasMetodoPago[datos.metodoPago]}
           </p>
           <ul className="list-group mb-3">
-            {detalles.map(({ producto, cantidad }) => (
+            {lista.map(({ producto, cantidad }) => (
               <li key={producto.codigo} className="list-group-item d-flex justify-content-between">
                 <span>
                   {producto.nombre} × {cantidad}
@@ -222,12 +202,12 @@ export default function Checkout() {
             ))}
             <li className="list-group-item d-flex justify-content-between fw-bold">
               <span>Total estimado</span>
-              <span>{formatearCLP(totalCLP)}</span>
+              <span>{formatearCLP(total)}</span>
             </li>
           </ul>
           <p className="text-success">El pedido fue guardado en el sistema.</p>
-          <Link to="/carrito">
-            <Boton variante="outline">Volver al carrito</Boton>
+          <Link to="/catalogo">
+            <Boton variante="outline">Seguir comprando</Boton>
           </Link>
         </div>
       </div>
