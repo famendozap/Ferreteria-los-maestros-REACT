@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import type { Producto } from '../../datos/productos';
 import { stockEstado } from '../../componentes/atomos/StockPill';
 import { useSesion } from '../../hooks/SesionContexto';
-import { listarProductosApi, mensajeErrorApi } from '../../servicios/ferreteriaApi';
+import { listarContactosApi, listarProductosApi, mensajeErrorApi, type Contacto } from '../../servicios/ferreteriaApi';
 import { listarUsuariosApi, mensajeError, type UsuarioSesion } from '../../servicios/usuariosApi';
 
 export default function AdminDashboard() {
@@ -12,6 +12,8 @@ export default function AdminDashboard() {
   const [usuarios, setUsuarios] = useState<UsuarioSesion[] | null>(null);
   const [errorProductos, setErrorProductos] = useState('');
   const [errorUsuarios, setErrorUsuarios] = useState('');
+  const [contactos, setContactos] = useState<Contacto[] | null>(null);
+  const [errorContactos, setErrorContactos] = useState('');
 
   useEffect(() => {
     let vigente = true;
@@ -32,6 +34,14 @@ export default function AdminDashboard() {
         .catch((e) => {
           if (vigente) setErrorUsuarios(mensajeError(e, 'No fue posible cargar los usuarios.'));
         });
+
+      listarContactosApi(token)
+        .then((lista) => {
+          if (vigente) setContactos(lista);
+        })
+        .catch((e) => {
+          if (vigente) setErrorContactos(mensajeErrorApi(e, 'No fue posible cargar los mensajes.'));
+        });
     }
 
     return () => {
@@ -43,7 +53,7 @@ export default function AdminDashboard() {
 
   const tarjetas = [
     { titulo: 'Productos en catálogo', valor: mostrar(productos?.length), enlace: '/admin/productos' },
-        {
+    {
       titulo: 'Con stock bajo o agotado',
       valor: mostrar(productos?.filter((p) => stockEstado(p) !== 'ok').length),
       enlace: '/admin/productos?filtro=stock-bajo',
@@ -54,6 +64,7 @@ export default function AdminDashboard() {
       valor: mostrar(usuarios?.filter((u) => u.activo).length),
       enlace: '/admin/usuarios',
     },
+    { titulo: 'Mensajes de clientes', valor: mostrar(contactos?.length), enlace: '/admin/contactos' },
   ];
 
   return (
@@ -61,6 +72,7 @@ export default function AdminDashboard() {
       <h1 className="h2 mb-4">Panel de administración</h1>
       {errorProductos && <div className="alert alert-danger py-2" role="alert">{errorProductos}</div>}
       {errorUsuarios && <div className="alert alert-danger py-2" role="alert">{errorUsuarios}</div>}
+      {errorContactos && <div className="alert alert-danger py-2" role="alert">{errorContactos}</div>}
       <div className="row g-3">
         {tarjetas.map((t) => (
           <div className="col-sm-6 col-lg-3" key={t.titulo}>

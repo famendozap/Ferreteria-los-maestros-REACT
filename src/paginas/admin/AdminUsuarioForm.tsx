@@ -260,8 +260,8 @@ export default function AdminUsuarioForm() {
           </label>
         </div>
 
-        <Boton type="submit" className="w-100 mt-2">
-          Guardar usuario
+        <Boton type="submit" className="w-100 mt-2" disabled={guardando}>
+          {guardando ? 'Guardando...' : 'Guardar usuario'}
         </Boton>
       </form>
     </div>

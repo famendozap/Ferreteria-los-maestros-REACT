@@ -20,6 +20,7 @@ import AdminProductos from './paginas/admin/AdminProductos';
 import AdminProductoEditar from './paginas/admin/AdminProductoEditar';
 import AdminUsuarios from './paginas/admin/AdminUsuarios';
 import AdminUsuarioForm from './paginas/admin/AdminUsuarioForm';
+import AdminContactos from './paginas/admin/AdminContactos';
 
 // Define la navegación pública y limita las rutas administrativas al usuario autorizado.
 function App() {
@@ -78,6 +79,14 @@ function App() {
             element={
               <RutaProtegida>
                 <AdminUsuarioForm />
+              </RutaProtegida>
+            }
+          />
+          <Route
+            path="/admin/contactos"
+            element={
+              <RutaProtegida>
+                <AdminContactos />
               </RutaProtegida>
             }
           />

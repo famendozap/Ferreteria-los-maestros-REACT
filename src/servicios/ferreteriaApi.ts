@@ -79,6 +79,25 @@ export function crearContactoApi(nombre: string, correo: string, comentario: str
   });
 }
 
+export interface Contacto {
+  id: number;
+  nombre: string;
+  correo: string;
+  comentario: string;
+  creadoEn: string;
+}
+
+export function listarContactosApi(token: string) {
+  return pedir<Contacto[]>('/api/contactos', { headers: cabeceraAdmin(token) });
+}
+
+export function eliminarContactoApi(id: number, token: string) {
+  return pedir<void>(`/api/contactos/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: cabeceraAdmin(token),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Operaciones de administrador sobre productos (requieren el token JWT del admin).
 // Son las que faltaban: el panel guardaba los cambios solo en memoria del navegador.
