@@ -25,11 +25,19 @@ export default function TablaUsuariosAdmin() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!token) return;
+    setError('');
+    setCargando(true);
+    if (!token) {
+      setCargando(false);
+      return;
+    }
     let vigente = true;
     listarUsuariosApi(token)
       .then((lista) => {
-        if (vigente) setUsuarios(lista);
+        if (vigente) {
+          setUsuarios(lista);
+          setError('');
+        }
       })
       .catch((e) => {
         if (vigente) setError(mensajeError(e, 'No fue posible cargar los usuarios.'));

@@ -72,36 +72,15 @@ export function obtenerNotificacionVentaApi(pedidoId: number) {
   return pedir<NotificacionVenta>(`/api/notificaciones/pedido/${pedidoId}`);
 }
 
-export function crearContactoApi(nombre: string, correo: string, comentario: string) {
+export function crearContactoApi(nombre: string, correo: string, comentario: string, token: string) {
   return pedir('/api/contactos', {
     method: 'POST',
+    headers: cabeceraAdmin(token),
     body: JSON.stringify({ nombre, correo, comentario }),
   });
 }
 
-export interface Contacto {
-  id: number;
-  nombre: string;
-  correo: string;
-  comentario: string;
-  creadoEn: string;
-}
 
-export function listarContactosApi(token: string) {
-  return pedir<Contacto[]>('/api/contactos', { headers: cabeceraAdmin(token) });
-}
-
-export function eliminarContactoApi(id: number, token: string) {
-  return pedir<void>(`/api/contactos/${encodeURIComponent(id)}`, {
-    method: 'DELETE',
-    headers: cabeceraAdmin(token),
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Operaciones de administrador sobre productos (requieren el token JWT del admin).
-// Son las que faltaban: el panel guardaba los cambios solo en memoria del navegador.
-// ---------------------------------------------------------------------------
 type ProductoApi = Producto & { pventa?: number; pcompra?: number };
 
 function cabeceraAdmin(token: string): HeadersInit {
@@ -142,9 +121,49 @@ export function eliminarProductoApi(codigo: string, token: string) {
   });
 }
 
+export interface RespuestaContacto {
+  id: number;
+  autor: 'ADMIN' | 'CLIENTE';
+  mensaje: string;
+  creadoEn: string;
+}
+
+export interface Contacto {
+  id: number;
+  nombre: string;
+  correo: string;
+  comentario: string;
+  creadoEn: string;
+  registrado: boolean;
+  respuestas: RespuestaContacto[];
+}
+
+export function listarContactosApi(token: string) {
+  return pedir<Contacto[]>('/api/contactos', { headers: cabeceraAdmin(token) });
+}
+
+export function listarMisContactosApi(token: string) {
+  return pedir<Contacto[]>('/api/contactos/mios', { headers: cabeceraAdmin(token) });
+}
+
+export function responderContactoApi(id: number, mensaje: string, token: string) {
+  return pedir<Contacto>(`/api/contactos/${id}/respuestas`, {
+    method: 'POST',
+    headers: cabeceraAdmin(token),
+    body: JSON.stringify({ mensaje }),
+  });
+}
+
+export function eliminarContactoApi(id: number, token: string) {
+  return pedir<void>(`/api/contactos/${id}`, {
+    method: 'DELETE',
+    headers: cabeceraAdmin(token),
+  });
+}
+
 export function mensajeErrorApi(e: unknown, porDefecto: string): string {
   if (e instanceof ErrorApi) {
-    if (e.status === 401) return 'Tu sesión expiró o el token no es válido. Usa "Salir" e inicia sesión nuevamente.';
+    if (e.status === 401) return 'El servidor rechazó esta petición. Cierra sesión e inicia nuevamente.';
     if (e.status === 403) return 'No tienes permisos para realizar esta acción.';
     return e.message;
   }

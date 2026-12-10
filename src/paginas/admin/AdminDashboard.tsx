@@ -17,10 +17,16 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     let vigente = true;
+    setErrorProductos('');
+    setErrorUsuarios('');
+    setErrorContactos('');
 
     listarProductosApi()
       .then((lista) => {
-        if (vigente) setProductos(lista);
+        if (vigente) {
+          setProductos(lista);
+          setErrorProductos('');
+        }
       })
       .catch((e) => {
         if (vigente) setErrorProductos(mensajeErrorApi(e, 'No fue posible cargar los productos.'));
@@ -29,7 +35,10 @@ export default function AdminDashboard() {
     if (token) {
       listarUsuariosApi(token)
         .then((lista) => {
-          if (vigente) setUsuarios(lista);
+          if (vigente) {
+            setUsuarios(lista);
+            setErrorUsuarios('');
+          }
         })
         .catch((e) => {
           if (vigente) setErrorUsuarios(mensajeError(e, 'No fue posible cargar los usuarios.'));
@@ -37,7 +46,10 @@ export default function AdminDashboard() {
 
       listarContactosApi(token)
         .then((lista) => {
-          if (vigente) setContactos(lista);
+          if (vigente) {
+            setContactos(lista);
+            setErrorContactos('');
+          }
         })
         .catch((e) => {
           if (vigente) setErrorContactos(mensajeErrorApi(e, 'No fue posible cargar los mensajes.'));

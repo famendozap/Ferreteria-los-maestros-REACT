@@ -57,6 +57,13 @@ export default function Navbar() {
                 Contacto
               </NavLink>
             </li>
+            {usuario && (
+              <li className="nav-item">
+                <NavLink to="/mis-mensajes" className={enlace}>
+                  Mis mensajes
+                </NavLink>
+              </li>
+            )}
             {usuario?.tipoUsuario === 'Administrador' && (
               <li className="nav-item">
                 <NavLink to="/admin" className={enlace}>

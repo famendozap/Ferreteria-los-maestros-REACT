@@ -122,7 +122,7 @@ export function actualizarUsuarioApi(id: number, datos: DatosUsuarioEdicion, tok
 
 export function mensajeError(e: unknown, porDefecto: string): string {
   if (e instanceof ErrorApi) {
-    if (e.status === 401) return 'Tu sesión expiró. Usa "Salir" e inicia sesión nuevamente.';
+    if (e.status === 401) return 'El servidor rechazó el token. Cierra sesión e inicia nuevamente; si ya lo hiciste y persiste, revisa que los microservicios usuarios y tienda usen el mismo JWT_SECRET y reinícialos.';
     if (e.status === 403) return 'No tienes permisos para realizar esta acción.';
     return e.message;
   }

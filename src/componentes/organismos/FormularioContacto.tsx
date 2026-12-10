@@ -8,7 +8,7 @@ import { useSesion } from '../../hooks/SesionContexto';
 const MAX_CARACTERES = 500;
 
 export default function FormularioContacto() {
-  const { usuario } = useSesion();
+  const { usuario, token } = useSesion();
   const [datos, setDatos] = useState(() => ({
     nombre: usuario ? `${usuario.nombre} ${usuario.apellidos}`.trim() : '',
     mail: usuario?.mail ?? '',
@@ -24,11 +24,15 @@ export default function FormularioContacto() {
     const resultado = validarContacto(datos);
     setErrores(resultado.errores);
     if (!resultado.valido) return;
+    if (!usuario || !token) {
+      setErrorGeneral('Inicia sesión o crea una cuenta para enviar tu consulta y recibir respuestas en Mis mensajes.');
+      return;
+    }
 
     setEnviando(true);
     setErrorGeneral('');
     try {
-      await crearContactoApi(datos.nombre, datos.mail, datos.mensaje);
+      await crearContactoApi(datos.nombre, datos.mail, datos.mensaje, token);
       setEnviado(true);
       setDatos((p) => ({ ...p, mensaje: '' }));
     } catch (error) {
@@ -44,7 +48,17 @@ export default function FormularioContacto() {
 
       {enviado && (
         <div className="alert alert-success py-2">
-          ¡Gracias por escribirnos! Tu mensaje fue guardado y te responderemos a la brevedad.
+          ¡Gracias por escribirnos! Tu consulta quedó guardada. Puedes ver las respuestas en “Mis mensajes”.
+        </div>
+      )}
+
+      {(!usuario || !token) && (
+        <div className="alert alert-info py-2">
+          <p className="mb-2">Para enviar la consulta y recibir la respuesta aquí, necesitas una cuenta.</p>
+          <div className="d-flex flex-wrap gap-2">
+            <a href="/login" className="btn btn-sm btn-lm-primary">Ya tengo cuenta</a>
+            <a href="/registro" className="btn btn-sm btn-outline-secondary">Crear cuenta</a>
+          </div>
         </div>
       )}
 
@@ -56,11 +70,11 @@ export default function FormularioContacto() {
         error={errores.nombre}
       />
       <CampoFormulario
-        etiqueta="Correo electrónico"
+        etiqueta="Correo de tu cuenta"
         id="mailContacto"
         type="email"
         value={datos.mail}
-        onChange={(e) => setDatos((p) => ({ ...p, mail: e.target.value }))}
+        readOnly
         error={errores.mail}
       />
 

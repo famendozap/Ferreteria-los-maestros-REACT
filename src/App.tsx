@@ -21,6 +21,7 @@ import AdminProductoEditar from './paginas/admin/AdminProductoEditar';
 import AdminUsuarios from './paginas/admin/AdminUsuarios';
 import AdminUsuarioForm from './paginas/admin/AdminUsuarioForm';
 import AdminContactos from './paginas/admin/AdminContactos';
+import MisMensajes from './paginas/MisMensajes';
 
 // Define la navegación pública y limita las rutas administrativas al usuario autorizado.
 function App() {
@@ -41,6 +42,7 @@ function App() {
           <Route path="/catalogo/:codigo" element={<ProductoDetalle />} />
           <Route path="/carrito" element={<Carrito />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/mis-mensajes" element={<MisMensajes />} />
 
           <Route
             path="/admin"

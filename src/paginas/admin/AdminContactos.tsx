@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Boton from '../../componentes/atomos/Boton';
+import Conversacion from '../../componentes/organismos/Conversacion';
 import { useSesion } from '../../hooks/SesionContexto';
 import {
   eliminarContactoApi,
@@ -8,14 +9,6 @@ import {
   type Contacto,
 } from '../../servicios/ferreteriaApi';
 
-
-function formatearFecha(iso: string): string {
-  const fecha = new Date(iso);
-  return Number.isNaN(fecha.getTime())
-    ? ''
-    : fecha.toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' });
-}
-
 export default function AdminContactos() {
   const { token } = useSesion();
   const [contactos, setContactos] = useState<Contacto[]>([]);
@@ -23,11 +16,20 @@ export default function AdminContactos() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!token) return;
+    setError('');
+    setCargando(true);
+    if (!token) {
+      setContactos([]);
+      setCargando(false);
+      return;
+    }
     let vigente = true;
     listarContactosApi(token)
       .then((lista) => {
-        if (vigente) setContactos(lista);
+        if (vigente) {
+          setContactos(lista);
+          setError('');
+        }
       })
       .catch((e) => {
         if (vigente) setError(mensajeErrorApi(e, 'No fue posible cargar los mensajes.'));
@@ -45,9 +47,13 @@ export default function AdminContactos() {
     [contactos],
   );
 
+  function reemplazar(actualizado: Contacto) {
+    setContactos((prev) => prev.map((c) => (c.id === actualizado.id ? actualizado : c)));
+  }
+
   async function eliminar(contacto: Contacto) {
     if (!token) return;
-    if (!window.confirm(`¿Eliminar el mensaje de ${contacto.nombre}?`)) return;
+    if (!window.confirm(`¿Eliminar el mensaje de ${contacto.nombre} y su conversación?`)) return;
     try {
       await eliminarContactoApi(contacto.id, token);
       setContactos((prev) => prev.filter((c) => c.id !== contacto.id));
@@ -80,23 +86,14 @@ export default function AdminContactos() {
         {ordenados.map((c) => (
           <div key={c.id} className="card">
             <div className="card-body">
-              <div className="d-flex flex-wrap justify-content-between gap-2 mb-2">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div>
                   <strong>{c.nombre}</strong>
                   <span className="text-muted"> · {c.correo}</span>
+                  <span className={`badge ms-2 ${c.registrado ? 'text-bg-success' : 'text-bg-secondary'}`}>
+                    {c.registrado ? 'Cliente registrado' : 'Visitante'}
+                  </span>
                 </div>
-                <small className="text-muted">{formatearFecha(c.creadoEn)}</small>
-              </div>
-              <p className="mb-3" style={{ whiteSpace: 'pre-wrap' }}>
-                {c.comentario}
-              </p>
-              <div className="d-flex flex-wrap gap-2">
-                <a
-                  className="btn btn-sm btn-outline-secondary"
-                  href={`mailto:${c.correo}?subject=${encodeURIComponent('Respuesta a tu mensaje - Ferretería Los Maestros')}`}
-                >
-                  Responder por correo
-                </a>
                 <Boton
                   variante="danger"
                   tamano="sm"
@@ -106,6 +103,7 @@ export default function AdminContactos() {
                   Eliminar
                 </Boton>
               </div>
+              <Conversacion contacto={c} vista="admin" token={token ?? ''} onActualizado={reemplazar} />
             </div>
           </div>
         ))}
@@ -113,5 +111,4 @@ export default function AdminContactos() {
     </div>
   );
 }
-
 
