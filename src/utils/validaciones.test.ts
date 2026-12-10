@@ -25,7 +25,7 @@ describe('esEmailValido', () => {
 
 describe('validarContacto', () => {
   it('exige un mensaje de al menos 10 caracteres', () => {
-    const resultado = validarContacto({ nombre: 'Ana', mail: 'ana@test.cl', mensaje: 'hola' });
+    const resultado = validarContacto({ nombre: 'Ana', mail: 'ana@test.cl', titulo: 'Consulta', mensaje: 'hola' });
     expect(resultado.valido).toBe(false);
     expect(resultado.errores.mensaje).toBeDefined();
   });

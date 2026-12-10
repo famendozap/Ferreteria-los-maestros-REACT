@@ -72,11 +72,11 @@ export function obtenerNotificacionVentaApi(pedidoId: number) {
   return pedir<NotificacionVenta>(`/api/notificaciones/pedido/${pedidoId}`);
 }
 
-export function crearContactoApi(nombre: string, correo: string, comentario: string, token: string) {
+export function crearContactoApi(nombre: string, correo: string, titulo: string, comentario: string, token: string) {
   return pedir('/api/contactos', {
     method: 'POST',
     headers: cabeceraAdmin(token),
-    body: JSON.stringify({ nombre, correo, comentario }),
+    body: JSON.stringify({ nombre, correo, titulo, comentario }),
   });
 }
 
@@ -132,6 +132,7 @@ export interface Contacto {
   id: number;
   nombre: string;
   correo: string;
+  titulo: string;
   comentario: string;
   creadoEn: string;
   registrado: boolean;

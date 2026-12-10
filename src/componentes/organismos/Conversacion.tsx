@@ -46,6 +46,7 @@ export default function Conversacion({ contacto, vista, token, onActualizado }: 
 
   return (
     <section aria-label={`Conversación con ${contacto.nombre}`}>
+      <h2 className="h5 mb-3">{contacto.titulo}</h2>
       <div className="rounded border bg-light p-3 mb-3">
         <div className="d-flex justify-content-between gap-2 mb-2">
           <strong>{contacto.nombre}</strong>

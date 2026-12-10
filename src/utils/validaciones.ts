@@ -92,6 +92,7 @@ export function validarRegistro(d: DatosRegistro): ResultadoValidacion {
 export interface DatosContacto {
   nombre: string;
   mail: string;
+  titulo: string;
   mensaje: string;
 }
 
@@ -100,6 +101,9 @@ export function validarContacto(d: DatosContacto): ResultadoValidacion {
   if (!d.nombre.trim()) errores.nombre = 'Tu nombre es obligatorio.';
   if (!d.mail.trim()) errores.mail = 'El correo es obligatorio.';
   else if (!esEmailValido(d.mail)) errores.mail = 'El correo no tiene un formato válido.';
+  if (!d.titulo.trim()) errores.titulo = 'El título es obligatorio.';
+  else if (d.titulo.trim().length < 5) errores.titulo = 'El título debe tener al menos 5 caracteres.';
+  else if (d.titulo.length > 100) errores.titulo = 'El título no puede superar los 100 caracteres.';
   if (!d.mensaje.trim()) errores.mensaje = 'El mensaje no puede estar vacío.';
   else if (d.mensaje.trim().length < 10) errores.mensaje = 'El mensaje debe tener al menos 10 caracteres.';
   else if (d.mensaje.length > 500) errores.mensaje = 'El mensaje no puede superar los 500 caracteres.';

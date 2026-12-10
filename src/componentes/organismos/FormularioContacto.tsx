@@ -12,6 +12,7 @@ export default function FormularioContacto() {
   const [datos, setDatos] = useState(() => ({
     nombre: usuario ? `${usuario.nombre} ${usuario.apellidos}`.trim() : '',
     mail: usuario?.mail ?? '',
+    titulo: '',
     mensaje: '',
   }));
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -32,9 +33,9 @@ export default function FormularioContacto() {
     setEnviando(true);
     setErrorGeneral('');
     try {
-      await crearContactoApi(datos.nombre, datos.mail, datos.mensaje, token);
+      await crearContactoApi(datos.nombre, datos.mail, datos.titulo, datos.mensaje, token);
       setEnviado(true);
-      setDatos((p) => ({ ...p, mensaje: '' }));
+      setDatos((p) => ({ ...p, titulo: '', mensaje: '' }));
     } catch (error) {
       setErrorGeneral(error instanceof Error ? error.message : 'No fue posible enviar el mensaje.');
     } finally {
@@ -77,6 +78,20 @@ export default function FormularioContacto() {
         readOnly
         error={errores.mail}
       />
+
+      <div className="mb-3">
+        <label htmlFor="tituloContacto" className="form-label">Título de la consulta</label>
+        <input
+          id="tituloContacto"
+          className={`form-control ${errores.titulo ? 'is-invalid' : ''}`}
+          type="text"
+          maxLength={100}
+          value={datos.titulo}
+          onChange={(e) => setDatos((p) => ({ ...p, titulo: e.target.value }))}
+          placeholder="Ej.: Duda sobre especificaciones de un producto"
+        />
+        {errores.titulo && <div className="invalid-feedback">{errores.titulo}</div>}
+      </div>
 
       <div className="mb-3">
         <label htmlFor="mensaje" className="form-label">
