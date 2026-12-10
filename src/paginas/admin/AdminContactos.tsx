@@ -3,7 +3,7 @@ import Boton from '../../componentes/atomos/Boton';
 import Conversacion from '../../componentes/organismos/Conversacion';
 import { useSesion } from '../../hooks/SesionContexto';
 import {
-  eliminarContactoApi,
+  cambiarArchivadoContactoApi,
   listarContactosApi,
   mensajeErrorApi,
   type Contacto,
@@ -14,6 +14,8 @@ export default function AdminContactos() {
   const [contactos, setContactos] = useState<Contacto[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [bandeja, setBandeja] = useState<'activas' | 'archivadas'>('activas');
+  const [archivandoId, setArchivandoId] = useState<number | null>(null);
 
   useEffect(() => {
     setError('');
@@ -47,19 +49,25 @@ export default function AdminContactos() {
     [contactos],
   );
 
+  const activas = useMemo(() => ordenados.filter((c) => !c.archivadoAdmin), [ordenados]);
+  const archivadas = useMemo(() => ordenados.filter((c) => c.archivadoAdmin), [ordenados]);
+  const visibles = bandeja === 'activas' ? activas : archivadas;
+
   function reemplazar(actualizado: Contacto) {
     setContactos((prev) => prev.map((c) => (c.id === actualizado.id ? actualizado : c)));
   }
 
-  async function eliminar(contacto: Contacto) {
+  async function cambiarArchivado(contacto: Contacto) {
     if (!token) return;
-    if (!window.confirm(`¿Eliminar el mensaje de ${contacto.nombre} y su conversación?`)) return;
+    setArchivandoId(contacto.id);
+    setError('');
     try {
-      await eliminarContactoApi(contacto.id, token);
-      setContactos((prev) => prev.filter((c) => c.id !== contacto.id));
-      setError('');
+      const actualizado = await cambiarArchivadoContactoApi(contacto.id, !contacto.archivadoAdmin, token);
+      reemplazar(actualizado);
     } catch (e) {
-      setError(mensajeErrorApi(e, 'No fue posible eliminar el mensaje.'));
+      setError(mensajeErrorApi(e, 'No fue posible actualizar el archivo de la conversación.'));
+    } finally {
+      setArchivandoId(null);
     }
   }
 
@@ -67,9 +75,26 @@ export default function AdminContactos() {
     <div className="container py-5">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h1 className="h2 mb-0">Mensajes de clientes</h1>
-        <span className="text-muted">
-          {ordenados.length} {ordenados.length === 1 ? 'mensaje' : 'mensajes'}
-        </span>
+        <span className="text-muted">{ordenados.length} conversaciones</span>
+      </div>
+
+      <div className="btn-group mb-4" role="group" aria-label="Bandeja de conversaciones">
+        <button
+          type="button"
+          className={`btn ${bandeja === 'activas' ? 'btn-lm-primary' : 'btn-outline-secondary'}`}
+          aria-pressed={bandeja === 'activas'}
+          onClick={() => setBandeja('activas')}
+        >
+          Activas ({activas.length})
+        </button>
+        <button
+          type="button"
+          className={`btn ${bandeja === 'archivadas' ? 'btn-lm-primary' : 'btn-outline-secondary'}`}
+          aria-pressed={bandeja === 'archivadas'}
+          onClick={() => setBandeja('archivadas')}
+        >
+          Archivadas ({archivadas.length})
+        </button>
       </div>
 
       {error && (
@@ -78,12 +103,14 @@ export default function AdminContactos() {
         </div>
       )}
       {cargando && <p className="text-muted">Cargando mensajes...</p>}
-      {!cargando && !error && ordenados.length === 0 && (
-        <p className="text-muted">Aún no hay mensajes de clientes.</p>
+      {!cargando && !error && visibles.length === 0 && (
+        <p className="text-muted">
+          {bandeja === 'activas' ? 'No hay conversaciones activas.' : 'No hay conversaciones archivadas.'}
+        </p>
       )}
 
       <div className="d-flex flex-column gap-3">
-        {ordenados.map((c) => (
+        {visibles.map((c) => (
           <div key={c.id} className="card">
             <div className="card-body">
               <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -95,12 +122,15 @@ export default function AdminContactos() {
                   </span>
                 </div>
                 <Boton
-                  variante="danger"
+                  variante="outline"
                   tamano="sm"
-                  aria-label={`Eliminar mensaje de ${c.nombre}`}
-                  onClick={() => eliminar(c)}
+                  aria-label={`${c.archivadoAdmin ? 'Restaurar' : 'Archivar'} conversación de ${c.nombre}`}
+                  disabled={archivandoId === c.id}
+                  onClick={() => cambiarArchivado(c)}
                 >
-                  Eliminar
+                  {archivandoId === c.id
+                    ? c.archivadoAdmin ? 'Restaurando...' : 'Archivando...'
+                    : c.archivadoAdmin ? 'Restaurar' : 'Archivar'}
                 </Boton>
               </div>
               <Conversacion contacto={c} vista="admin" token={token ?? ''} onActualizado={reemplazar} />

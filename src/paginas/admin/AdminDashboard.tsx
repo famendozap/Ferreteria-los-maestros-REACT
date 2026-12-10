@@ -76,7 +76,11 @@ export default function AdminDashboard() {
       valor: mostrar(usuarios?.filter((u) => u.activo).length),
       enlace: '/admin/usuarios',
     },
-    { titulo: 'Mensajes de clientes', valor: mostrar(contactos?.length), enlace: '/admin/contactos' },
+    {
+      titulo: 'Consultas activas',
+      valor: mostrar(contactos?.filter((c) => !c.archivadoAdmin).length),
+      enlace: '/admin/contactos',
+    },
   ];
 
   return (

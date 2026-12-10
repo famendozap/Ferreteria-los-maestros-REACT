@@ -135,6 +135,7 @@ export interface Contacto {
   comentario: string;
   creadoEn: string;
   registrado: boolean;
+  archivadoAdmin: boolean;
   respuestas: RespuestaContacto[];
 }
 
@@ -154,10 +155,11 @@ export function responderContactoApi(id: number, mensaje: string, token: string)
   });
 }
 
-export function eliminarContactoApi(id: number, token: string) {
-  return pedir<void>(`/api/contactos/${id}`, {
-    method: 'DELETE',
+export function cambiarArchivadoContactoApi(id: number, archivado: boolean, token: string) {
+  return pedir<Contacto>(`/api/contactos/${id}/archivado`, {
+    method: 'PATCH',
     headers: cabeceraAdmin(token),
+    body: JSON.stringify({ archivado }),
   });
 }
 
