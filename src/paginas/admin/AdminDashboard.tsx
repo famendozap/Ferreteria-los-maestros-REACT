@@ -74,7 +74,7 @@ export default function AdminDashboard() {
     {
       titulo: 'Usuarios activos',
       valor: mostrar(usuarios?.filter((u) => u.activo).length),
-      enlace: '/admin/usuarios',
+      enlace: '/admin/usuarios?estado=activos',
     },
     {
       titulo: 'Consultas activas',

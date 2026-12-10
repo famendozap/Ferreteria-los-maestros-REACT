@@ -17,7 +17,11 @@ const claseBadge: Record<string, string> = {
 };
 
 
-export default function TablaUsuariosAdmin() {
+interface Props {
+  soloActivos?: boolean;
+}
+
+export default function TablaUsuariosAdmin({ soloActivos = false }: Props) {
   const { token } = useSesion();
   const [busqueda, setBusqueda] = useState('');
   const [usuarios, setUsuarios] = useState<UsuarioSesion[]>([]);
@@ -52,14 +56,15 @@ export default function TablaUsuariosAdmin() {
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    if (!q) return usuarios;
     return usuarios.filter(
       (u) =>
-        `${u.nombre} ${u.apellidos}`.toLowerCase().includes(q) ||
-        u.mail.toLowerCase().includes(q) ||
-        u.run.toLowerCase().includes(q),
+        (!soloActivos || u.activo) &&
+        (!q ||
+          `${u.nombre} ${u.apellidos}`.toLowerCase().includes(q) ||
+          u.mail.toLowerCase().includes(q) ||
+          u.run.toLowerCase().includes(q)),
     );
-  }, [busqueda, usuarios]);
+  }, [busqueda, soloActivos, usuarios]);
 
   async function alternarActivo(id: number) {
     if (!token) return;
