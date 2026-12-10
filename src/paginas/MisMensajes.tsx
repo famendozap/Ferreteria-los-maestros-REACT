@@ -14,6 +14,10 @@ export default function MisMensajes() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
 
+  function reemplazar(actualizado: Contacto) {
+    setContactos((prev) => prev.map((contacto) => (contacto.id === actualizado.id ? actualizado : contacto)));
+  }
+
   useEffect(() => {
     setError('');
     setCargando(true);
@@ -57,7 +61,7 @@ export default function MisMensajes() {
         {contactos.map((contacto) => (
           <article className="card" key={contacto.id}>
             <div className="card-body">
-              <Conversacion contacto={contacto} vista="cliente" token={token} />
+              <Conversacion contacto={contacto} vista="cliente" token={token} onActualizado={reemplazar} />
             </div>
           </article>
         ))}
